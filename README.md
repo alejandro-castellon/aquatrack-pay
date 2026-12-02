@@ -2,9 +2,24 @@
 
 El recibo de agua de cada departamento se paga, se concilia solo y llega a una caja que solo mueve la directiva del edificio. Construido sobre Stellar durante la National Startups Hackathon by Stellar (noviembre de 2026).
 
-> **Versión del 22 de noviembre.** Lo marcado como *pendiente* todavía no está hecho o no está verificado. Este repositorio contiene el módulo construido en la hackathon; la plataforma de AquaTrack en la que se integra es privada.
+> **Versión del 23 de noviembre.** Lo marcado como *pendiente* todavía no está hecho o no está verificado. Este repositorio contiene el módulo construido en la hackathon; la plataforma de AquaTrack en la que se integra es privada.
 
 **In English.** AquaTrack meters water per apartment in Bolivian buildings and splits the building's single utility bill by measured consumption. AquaTrack Pay, built during this hackathon, turns each apartment's share into a charge that is paid in USDC on Stellar with a reference memo, reconciled automatically by reading the ledger, and received in a building treasury that needs two of three board signatures to move. AquaTrack never holds the money. Everything here runs on testnet, and there is a [live demo](https://demo.aquatrack.net/demo) with example data. Residents cannot pay in bolivianos yet: the candidate route, a bank-QR on-ramp, is part of the 30-day plan.
+
+## Correcciones al formulario de entrega
+
+Varias respuestas del formulario quedaron imprecisas o no encajan entre sí. Estas son las correctas:
+
+| Campo | En el formulario | Lo correcto |
+|---|---|---|
+| Etapa | Producto en vivo con usuarios | Prototipo en la red de prueba. Lo que ya se vende es la plataforma de medición, no este módulo |
+| Primer cliente | Empresas grandes | Administraciones y directivas de edificios residenciales |
+| Clientes posibles | 100.000 inquilinos | No existe un censo público de edificios con una sola factura de agua. Como referencia, en 2018 se construyeron 247 edificios en la ciudad de Cochabamba, según el censo de obras del Observatorio Urbano de Cadecocruz ([Los Tiempos, 8 de abril de 2019](https://www.lostiempos.com/actualidad/economia/20190408/construccion-cochabamba-se-desacelera-crecio-solo-5-2018)). Empezamos por cinco edificios: el de Sacaba y cuatro donde Aquakit instaló nuestros medidores |
+| Precio | 2 USD al mes | USD 2 al mes por departamento, por la plataforma de medición; lo paga la constructora o cada propietario. El módulo de cobro todavía no tiene precio propio |
+| Punto de partida | Los edificios que ya compraron AquaTrack | El primer edificio con un medidor por departamento (10 departamentos, en Sacaba) está vendido y pendiente de instalación. El cobro se pilota ahí después de instalar |
+| Tracción | Cinco clientes en Cochabamba, Santa Cruz y Sucre; más de 300 pruebas; cuatro pagos | 21 medidores vendidos a cinco clientes en Cochabamba, Sacaba, Santa Cruz y Sucre; 325 pruebas, de las que 138 corren desde este repositorio; seis pagos con billetera Pollar, todos hechos por una persona del equipo |
+| Enlace de tracción | La cuenta `GBT35G4…` | Es la caja del edificio de ejemplo en la demo local, con los pagos del 19 de noviembre. La de la demo desplegada es `GDKANI…` (ver la tabla de cuentas en la sección 3) |
+| Reconocimiento | Top 500 de startups de América Latina y el Caribe | Puesto 51 de los 500 Mejores Proyectos de Premios Verdes 2026, un premio ambiental |
 
 ## 1. Problema y usuario
 
@@ -52,8 +67,18 @@ Stellar no hace falta para medir agua. Para este módulo sí: sin la red, el pro
 | Una sola persona no puede retirar | Multifirma nativa: con una firma la red responde `tx_bad_auth` | [Retiro con dos firmas](https://stellar.expert/explorer/testnet/tx/d789f3747428b2eb7507f7f57b71d4b281bb03fca7ad7517ca143d7370e46a49) |
 | El vecino no paga comisión de red | Transacción con comisión patrocinada (fee bump) | [Pago patrocinado](https://stellar.expert/explorer/testnet/tx/7250bf7b4d589389a1dfd2dcfa3d8f85a1824384adb86fbcc13156c2fd96697b) |
 | El vecino entra con su correo y no tiene que conseguir XLM | Billetera embebida de [Pollar](https://pollar.xyz): reserva, línea de confianza de USDC y comisión patrocinadas | [Pago de un recibo desde la página de pago](https://stellar.expert/explorer/testnet/tx/bdaacbf5c89f189e20ed1b03512e4a4483aa088dca22b29a51b370c4b5aade1b), con su memo y la comisión a cargo de Pollar |
+| Se puede pagar desde cualquier billetera de Stellar escaneando un QR | URI de pago SEP-7 (`web+stellar:pay`) con destino, activo, monto y memo | [`stellar-pay.ts`](web/src/lib/utils/stellar-pay.ts) y sus pruebas |
 
-Qué es cada cuenta de testnet que aparece en esta entrega, y todas las transacciones con su fecha en la red, están en [docs/evidencia.md](docs/evidencia.md).
+**Qué cuenta es cuál.** En esta entrega aparecen cuatro cuentas de testnet:
+
+| Cuenta | Qué es | Creada (UTC) |
+|---|---|---|
+| [GAKQZF…5SST](https://stellar.expert/explorer/testnet/account/GAKQZFNHCK3DGMXN4VOPBGGPYTN67VJF47V5T6FPU3WOCWIUG3B75SST) | Cuenta de operaciones de la demo: crea las cajas y hace de grifo de USDC de prueba. No es firmante de ninguna caja | 19 nov, 01:24 |
+| [GCV2O6…63MD](https://stellar.expert/explorer/testnet/account/GCV2O6LDJUNPSRBWMUHIPJOSRETVTVEYSAZLU5YKJU24EXFZXZAA63MD) | Caja de ejemplo de la tabla de arriba. La creó `pnpm demo:smoke` con un activo de prueba propio | 19 nov, 01:26 |
+| [GBT35G…2SJN](https://stellar.expert/explorer/testnet/account/GBT35G4OKQH5BQ7BOYNIMRDDCPJJAANFK5LAGTJLJKCFW5CW6HSH2SJN) | Caja del edificio de ejemplo en la demo local. Es la que enlaza el formulario: recibió los cinco pagos del 19 de noviembre, cuatro de ellos con billetera Pollar | 19 nov, 18:32 |
+| [GDKANI…BTWF](https://stellar.expert/explorer/testnet/account/GDKANI42SKX3E3ESDVV4OXZRMHHQE7REEKVBLRO2EDKVUNTOOPBVBTWF) | Caja del edificio de ejemplo en la demo desplegada, la de [demo.aquatrack.net/demo](https://demo.aquatrack.net/demo) | 22 nov, 15:09 |
+
+Las tres cajas tienen tres firmantes de prueba, umbral 2 y la llave maestra en peso 0. Todas las transacciones, con su fecha en la red, están en [docs/evidencia.md](docs/evidencia.md).
 
 La caja se crea en una sola transacción: cuenta, línea de confianza del activo, firmantes, umbrales y llave maestra desactivada. La llave temporal se descarta, así que ni el servidor puede firmar por ella.
 
@@ -89,6 +114,15 @@ AquaTrack es una startup de Cochabamba: 21 medidores vendidos a cinco clientes e
 **Equipo.** Alejandro Castellón, Founder & CEO, construyó este módulo. Rodrigo Altamirano está a cargo del hardware y la manufactura de los medidores.
 
 **Reconocimientos, con su fuente.** [Ganadores del Track Corporativo de MCPJam en COCHATECH 2026](https://cba.ucb.edu.bo/estudiantes-de-mecatronica-y-sistemas-ganan-premio-de-1000-usd-en-el-track-corporativo/), con un premio de USD 1.000. [Puesto 51 de los 500 Mejores Proyectos de Premios Verdes 2026](https://500-mejores.premiosverdes.org/es/proyecto-500-mejores?proyecto=aquatrack-alejandro-mauricio-castellon-fernandez).
+
+**Trabajo durante la hackathon.** El código se escribió en la rama `feature/hackathon-aquatrack-pay` de dos repositorios privados y se subió de una vez el día de la entrega, así que su historial no muestra el avance diario:
+
+| Repositorio privado | Commit | Fecha | Autor | Mensaje | Tamaño |
+|---|---|---|---|---|---|
+| `aquatrack-api` | `2820c60` | 22 nov 2026, 10:49 (hora de Bolivia) | Alejandro Castellon | Add water charges paid on Stellar with a multisig building treasury | 99 archivos, 13.466 líneas añadidas |
+| `aquatrack-frontend` | `e76f425` | 22 nov 2026, 10:50 (hora de Bolivia) | Alejandro Castellon | Add the pay page, charges panel and treasury screen for AquaTrack Pay | 36 archivos, 3.579 líneas añadidas |
+
+Lo que sí tiene fecha verificable es la red de prueba: la primera caja y los primeros pagos con memo son del 18 de noviembre (hora de Bolivia), los cuatro primeros pagos con billetera Pollar son del 19, y los de la demo desplegada, del 22. Cada transacción está enlazada con su fecha en [docs/evidencia.md](docs/evidencia.md).
 
 | Antes de la hackathon | Construido en la hackathon |
 |---|---|
